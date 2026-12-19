@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ka" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BACKSTAGE | ონლაინ მაღაზია</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700;800&family=Cinzel:wght@500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans Georgian', 'sans-serif'],
+            serif: ['Cinzel', 'serif']
+          },
+          colors: {
+            brand: {
+              300: '#f7d982',
+              400: '#f0c75e',
+              500: '#d4a437',
+              600: '#b8861b',
+              700: '#8a6210'
+            },
+            obsidian: {
+              700: '#2c261b',
+              800: '#1a1610',
+              900: '#120f0a',
+              950: '#0c0a07'
+            },
+            slate: {
+              100: '#f5efdf',
+              200: '#e6dcc3',
+              300: '#d6cdb4',
+              400: '#b3a98f',
+              500: '#8a8272',
+              600: '#4a4234',
+              700: '#2c261b',
+              800: '#1a1610',
+              900: '#0f0c08',
+              950: '#070604'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body {
+      font-family: 'Noto Sans Georgian', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background: radial-gradient(circle at top, #1f1a11 0%, #0c0a07 60%, #050403 100%);
+      color: #f5efdf;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #0c0a07; }
+    ::-webkit-scrollbar-thumb { background: #2c261b; border-radius: 4px; }
+    .ns::-webkit-scrollbar { display: none; }
+    .ns { scrollbar-width: none; }
+    .bt { font-family: 'Cinzel', serif; letter-spacing: 0.28em; }
+    .gold-text {
+      background: linear-gradient(135deg, #f7d982 0%, #d4a437 50%, #b8861b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #f0c75e 0%, #d4a437 55%, #b8861b 100%);
+      color: #0c0a07;
+      box-shadow: 0 4px 18px -4px rgba(212, 164, 55, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .gold-btn:hover { box-shadow: 0 6px 24px -4px rgba(240, 199, 94, 0.6); }
+    .gold-btn:active { transform: scale(0.97); }
+    .gold-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .glass-card {
+      background: linear-gradient(160deg, rgba(26, 22, 16, 0.92) 0%, rgba(15, 12, 8, 0.95) 100%);
+      border: 1px solid rgba(212, 164, 55, 0.18);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    }
+    .f {
+      width: 100%;
+      background: rgba(12, 10, 7, 0.9);
+      border: 1px solid #2c261b;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #f5efdf;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .f:focus {
+      outline: none;
+      border-color: #d4a437;
+      box-shadow: 0 0 0 3px rgba(212, 164, 55, 0.15);
+    }
+    .f::placeholder { color: #8a8272; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .view { animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .call-ring::before, .call-ring::after {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 9999px;
+      border: 2px solid #d4a437;
+      animation: pulseRing 1.8s infinite ease-out;
+    }
+    .call-ring::after { animation-delay: 0.9s; }
+    #toast { transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #f0c75e;
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="h-full overflow-hidden flex flex-col justify-center items-center selection:bg-brand-500 selection:text-black">
+
+  <!-- შეტყობინების (Toast) ზოლი -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 -translate-y-24 opacity-0 z-[100] w-[90%] max-w-sm pointer-events-none">
+    <div class="bg-slate-800/95 backdrop-blur-md border border-brand-500/40 px-4 py-3 rounded-2xl shadow-2xl text-xs font-medium flex gap-2.5 items-center">
+      <span id="ti" class="text-brand-400 text-sm">✔</span>
+      <span id="tm" class="text-slate-100"></span>
+    </div>
+  </div>
+
+  <!-- მობილური აპლიკაციის კონტეინერი -->
+  <div class="w-full max-w-md mx-auto bg-slate-950 flex flex-col h-full sm:h-[92vh] sm:rounded-[38px] sm:border-[6px] sm:border-slate-800 sm:shadow-[0_0_60px_rgba(0,0,0,0.85)] overflow-hidden relative">
+
+    <!-- ზედა სათაური (Header) -->
+    <header class="bg-slate-900/90 backdrop-blur-xl px-4 py-3 border-b border-brand-500/15 flex items-center justify-between flex-shrink-0 z-20 gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full p-[1.5px] bg-gradient-to-br from-brand-300 via-brand-500 to-brand-700 flex-shrink-0 shadow-lg">
+          <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center font-serif font-bold text-brand-400 text-xs tracking-wider">BS</div>
+        </div>
+        <div class="truncate">
+          <h1 class="bt text-sm font-bold leading-none gold-text">BACKSTAGE</h1>
+          <span class="text-[10px] text-slate-400 font-medium block mt-0.5">ტანსაცმლის მაღაზია • პეკინის 13</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button id="auth-btn" data-a="open-auth" class="bg-slate-800/90 hover:bg-slate-700 border border-brand-500/25 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-brand-300 transition flex items-center gap-1.5">
+          <span>👤</span><span id="auth-label" class="max-w-[70px] truncate">შესვლა</span>
+        </button>
+        <button data-t="cart" class="bg-slate-800/90 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-xl flex items-center gap-1 text-[11px] font-bold transition">
+          <span>🛒</span><span id="cnt" class="text-brand-400">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- შემომავალი ზარის ბანერი -->
+    <div id="incoming-call-banner" class="hidden absolute top-16 left-3 right-3 z-50 glass-card border-brand-400/60 rounded-2xl p-3 flex items-center justify-between gap-2 view">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-brand-500/20 border border-brand-400 flex items-center justify-center text-brand-300 font-bold animate-pulse">📞</div>
+        <div class="truncate">
+          <div class="text-[10px] text-brand-400 font-semibold uppercase tracking-wider">შემომავალი ზარი</div>
+          <div id="incoming-caller-name" class="text-xs font-bold truncate">მომხმარებელი</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button data-a="accept-call" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">პასუხი</button>
+        <button data-a="decline-call" class="bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">უარყოფა</button>
+      </div>
+    </div>
+
+    <!-- მთავარი კონტენტი -->
+    <main id="mv" class="flex-grow overflow-y-auto px-4 py-4 space-y-4 pb-24"></main>
+
+    <!-- ქვედა ნავიგაცია -->
+    <nav class="absolute bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-xl border-t border-brand-500/15 px-1.5 py-2 flex items-center justify-around z-20" style="padding-bottom:calc(.5rem + env(safe-area-inset-bottom,0px))">
+      <button data-t="shop" id="n-shop" class="flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition">
+        <span class="text-lg">🏬</span><span class="text-[10px] font-semibold">მაღაზია</span>
+      </button>
+      <button data-t="add" id="n-add" class="flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition">
+        <span class="text-lg">➕</span><span class="text-[10px] font-semibold">დამატება</span>
+      </button>
+      <button data-t="cart" id="n-cart" class="flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition">
+        <span class="text-lg">🛒</span><span class="text-[10px] font-semibold">კალათა</span>
+      </button>
+      <button data-t="people" id="n-people" class="relative flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition">
+        <span class="text-lg">👥</span><span class="text-[10px] font-semibold">ხალხი</span>
+        <span id="unread-dot" class="hidden absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-brand-400 border-2 border-slate-900"></span>
+      </button>
+      <button data-t="info" id="n-info" class="flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition">
+        <span class="text-lg">📞</span><span class="text-[10px] font-semibold">კონტაქტი</span>
+      </button>
+    </nav>
+
+    <!-- 1. შესავალი გაცნობის (Onboarding) მოდალი -->
+    <div id="onboarding-modal" class="hidden absolute inset-0 z-[80] bg-slate-950/98 backdrop-blur-xl flex flex-col justify-between p-6">
+      <div class="flex justify-between items-center">
+        <span class="bt text-xs gold-text font-bold">BACKSTAGE</span>
+        <button data-a="ob-skip" class="text-xs text-slate-400 hover:text-brand-300 font-medium px-2 py-1">გამოტოვება</button>
+      </div>
+      <div id="ob-content" class="text-center space-y-5 my-auto view"></div>
+      <div class="space-y-4">
+        <div id="ob-dots" class="flex justify-center gap-2"></div>
+        <button id="ob-next-btn" data-a="ob-next" class="w-full gold-btn font-bold rounded-2xl py-3.5 text-sm">შემდეგი</button>
+      </div>
+    </div>
+
+    <!-- 2. რეგისტრაცია / შესვლა (Auth) მოდალი -->
+    <div id="auth-modal" class="hidden absolute inset-0 z-[70] bg-slate-950/95 backdrop-blur-xl flex flex-col p-5 overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <span class="bt text-xs gold-text font-bold">BACKSTAGE ანგარიში</span>
+        <button data-a="close-auth" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="glass-card rounded-3xl p-5 my-auto space-y-4 view">
+        <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-2xl border border-slate-800">
+          <button id="tab-login" data-a="auth-mode" data-i="login" class="py-2 rounded-xl text-xs font-bold transition bg-brand-500 text-black">შესვლა</button>
+          <button id="tab-reg" data-a="auth-mode" data-i="register" class="py-2 rounded-xl text-xs font-bold transition text-slate-400">რეგისტრაცია</button>
+        </div>
+        <form id="auth-form" class="space-y-3">
+          <div id="reg-fields" class="hidden grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">სახელი</label>
+              <input id="au-fn" class="f" placeholder="მაგ: ნინო" maxlength="40">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">გვარი</label>
+              <input id="au-ln" class="f" placeholder="მაგ: ბერიძე" maxlength="40">
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">ელ-ფოსტა (მეილი)</label>
+            <input id="au-em" type="email" class="f" placeholder="example@mail.com" required>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">პაროლი</label>
+            <input id="au-pw" type="password" class="f" placeholder="მინიმუმ 6 სიმბოლო" minlength="6" required>
+          </div>
+          <p id="auth-err" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></p>
+          <button id="auth-submit" type="submit" class="w-full gold-btn font-bold rounded-2xl py-3 text-sm mt-2">შესვლა</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. რეალურ დროში მიწერ-მოწერის (Chat) მოდალი -->
+    <div id="chat-modal" class="hidden absolute inset-0 z-[65] bg-slate-950 flex flex-col">
+      <div class="bg-slate-900/95 backdrop-blur-lg px-4 py-3 border-b border-brand-500/15 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button data-a="close-chat" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sm">←</button>
+          <div id="chat-peer-avatar" class="w-9 h-9 rounded-full bg-slate-800 border border-brand-500/60 flex items-center justify-center font-bold text-brand-400 text-xs flex-shrink-0"></div>
+          <div class="truncate">
+            <div id="chat-peer-name" class="text-xs font-bold truncate">მომხმარებელი</div>
+            <div class="text-[10px] text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>ონლაინ</div>
+          </div>
+        </div>
+        <button id="chat-call-btn" data-a="call-from-chat" class="bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-brand-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+          <span>📞</span><span>დარეკვა</span>
+        </button>
+      </div>
+      <div id="chat-messages" class="flex-grow overflow-y-auto px-4 py-4 space-y-2.5 bg-gradient-to-b from-slate-950 to-obsidian-900"></div>
+      <div id="chat-media-preview" class="hidden px-3 pt-2 bg-slate-900 border-t border-slate-800"></div>
+      <form id="chat-form" class="p-3 bg-slate-900 border-t border-slate-800 flex gap-2 items-center" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))">
+        <label for="chat-media-input" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-brand-500/30 text-brand-300 flex items-center justify-center text-lg flex-shrink-0 cursor-pointer transition" title="ფოტო ან ვიდეო გალერიიდან">
+          🖼️
+          <input id="chat-media-input" type="file" accept="image/*,video/*" class="hidden">
+        </label>
+        <input id="chat-input" class="f flex-1" placeholder="დაწერეთ შეტყობინება..." autocomplete="off">
+        <button type="submit" class="gold-btn px-4 py-2.5 rounded-xl text-xs font-bold flex-shrink-0">გაგზავნა</button>
+      </form>
+    </div>
+
+    <!-- 4. აუდიო ზარის (WebRTC Calling) მოდალი -->
+    <div id="call-modal" class="hidden absolute inset-0 z-[75] bg-gradient-to-b from-obsidian-800 via-slate-950 to-black flex flex-col items-center justify-between py-12 px-6">
+      <div class="text-center space-y-1">
+        <span class="bt text-[11px] gold-text font-bold">BACKSTAGE CALL</span>
+        <div id="call-status" class="text-xs text-slate-400 font-medium">ირეკება...</div>
+      </div>
+
+      <div class="flex flex-col items-center gap-4 my-auto">
+        <div class="relative call-ring">
+          <div id="call-avatar" class="w-28 h-28 rounded-full bg-slate-900 border-2 border-brand-400 flex items-center justify-center text-4xl font-bold gold-text shadow-2xl">?</div>
+        </div>
+        <div class="text-center mt-2">
+          <h3 id="call-peer-name" class="text-lg font-bold text-slate-100">მომხმარებელი</h3>
+          <div id="call-timer" class="text-sm font-mono text-brand-400 mt-1">00:00</div>
+        </div>
+      </div>
+
+      <audio id="remote-audio" autoplay playsinline></audio>
+
+      <div class="flex items-center justify-center gap-5 w-full">
+        <button id="mute-btn" data-a="toggle-mute" class="w-14 h-14 rounded-full bg-slate-800/90 border border-slate-700 flex flex-col items-center justify-center text-lg transition" aria-label="მიკროფონი">
+          <span id="mute-icon">🎙</span>
+        </button>
+        <button data-a="end-call" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center text-2xl shadow-lg shadow-rose-900/50 transition" aria-label="ზარის დასრულება">
+          📵
+        </button>
+        <button id="spk-btn" data-a="toggle-spk" class="w-14 h-14 rounded-full bg-slate-800/90 border border-slate-700 flex flex-col items-center justify-center text-lg transition" aria-label="დინამიკი">
+          <span id="spk-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. სრულეკრანიანი Lightbox მოდალი ფოტოებისა და ვიდეოებისთვის -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-[95] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4">
+      <button data-a="close-lightbox" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-800/90 border border-brand-500/40 text-brand-300 flex items-center justify-center text-lg font-bold hover:bg-slate-700 transition z-10" aria-label="დახურვა">✕</button>
+      <div id="lightbox-content" class="w-full max-w-2xl max-h-[85vh] flex items-center justify-center"></div>
+    </div>
+
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // გლობალური Firebase კონფიგურაცია
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'backstage-store-ge';
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : {
+          apiKey: "DEMO_API_KEY",
+          authDomain: "demo.firebaseapp.com",
+          projectId: "demo-project"
+        };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Firestore-ის მკაცრი ბილიკების (Rule 1) დამხმარეები
+    const pubCol = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+    const pubDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
+    const usrDoc = (uid, col, id) => doc(db, 'artifacts', appId, 'users', uid, col, id);
+
+    // აპლიკაციის მდგომარეობა (State)
+    const S = {
+      tab: "shop",
+      cat: "ყველა",
+      q: "",
+      pq: "",
+      prods: [],
+      cm: {},
+      lc: {},
+      like: {},
+      cart: {},
+      open: {},
+      sel: {},
+      users: [],
+      loaded: false,
+      uloaded: false,
+      busy: false,
+      user: null,
+      profile: null,
+      authMode: "login",
+      obSlide: 0,
+      chatPeer: null,
+      chatUnsub: null,
+      callPeer: null,
+      callId: null,
+      callTimerInt: null,
+      callSec: 0,
+      pc: null,
+      localStream: null,
+      muted: false,
+      speaker: true,
+      incomingCall: null,
+      draftMedia: [],
+      chatPendingMedia: null
+    };
+
+    const cats = ["ქალის", "კაცის", "ბავშვის", "ფეხსაცმელი", "აქსესუარები"];
+    const ci = { "ყველა": "🛍", "ქალის": "👗", "კაცის": "👔", "ბავშვის": "🧸", "ფეხსაცმელი": "👟", "აქსესუარები": "👜" };
+
+    const obSlides = [
+      {
+        icon: "✨",
+        title: "კეთილი იყოს მობრძანება",
+        subtitle: "BACKSTAGE — პეკინის 13",
+        desc: "აღმოაჩინეთ თანამედროვე ქალის, კაცის და ბავშვის ტანსაცმლის ექსკლუზიური კოლექცია თბილისში."
+      },
+      {
+        icon: "🛍",
+        title: "დაამატე და შეუკვეთე",
+        subtitle: "მარტივი ონლაინ შოპინგი",
+        desc: "ატვირთეთ ნივთები ფოტოთი ან ვიდეოთი, აირჩიეთ ზომა, მოიწონეთ, დააკომენტარეთ და შეუკვეთეთ წამებში."
+      },
+      {
+        icon: "💬",
+        title: "მიწერა და დარეკვა",
+        subtitle: "პირდაპირი კომუნიკაცია",
+        desc: "ესაუბრეთ და დაურეკეთ სხვა მომხმარებლებსა და კონსულტანტებს პირდაპირ აპლიკაციიდან, რეალურ დროში."
+      }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const byId = (i) => S.prods.find((p) => p.id === i);
+    const pk = (k) => String(k).split("|")[0];
+    const sizes = (p) => p.s ? String(p.s).split(/[,\s/]+/).filter(Boolean).slice(0, 10) : [];
+    const cartN = () => Object.keys(S.cart).reduce((a, i) => a + (byId(pk(i)) ? S.cart[i] : 0), 0);
+    const rid = (p) => `${p}${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
+    const displayName = (u) => {
+      if (!u) return "მომხმარებელი";
+      const full = `${u.firstName || ""} ${u.lastName || ""}`.trim();
+      return full || u.name || u.email?.split("@")[0] || "მომხმარებელი";
+    };
+    const initials = (u) => {
+      const n = displayName(u);
+      return n.slice(0, 1).toUpperCase();
+    };
+    const chatRoomId = (a, b) => [a, b].sort().join("_");
+
+    function toast(m, icon = "✔") {
+      $("tm").textContent = m;
+      $("ti").textContent = icon;
+      const t = $("toast");
+      t.classList.remove("-translate-y-24", "opacity-0");
+      clearTimeout(toast.h);
+      toast.h = setTimeout(() => t.classList.add("-translate-y-24", "opacity-0"), 2600);
+    }
+
+    function empty(t, b = "") {
+      return `<div class="text-center py-12 px-4 glass-card rounded-2xl"><div class="text-4xl mb-3 opacity-80">✨</div><p class="text-xs text-slate-400">${t}</p>${b}</div>`;
+    }
+
+    function isRealUser() {
+      return S.user && !S.user.isAnonymous;
+    }
+
+    function updateHeaderAuth() {
+      const lbl = $("auth-label");
+      if (isRealUser() && S.profile) {
+        lbl.textContent = S.profile.firstName || "პროფილი";
+      } else if (isRealUser()) {
+        lbl.textContent = S.user.email?.split("@")[0] || "პროფილი";
+      } else {
+        lbl.textContent = "შესვლა";
+      }
+    }
+
+    // 1. Onboarding სლაიდები
+    function renderOnboarding() {
+      const s = obSlides[S.obSlide];
+      $("ob-content").innerHTML = `
+        <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-brand-400/20 to-brand-700/10 border border-brand-500/40 flex items-center justify-center text-5xl shadow-[0_0_40px_rgba(212,164,55,0.2)]">${s.icon}</div>
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold tracking-widest uppercase text-brand-400">${s.subtitle}</div>
+          <h2 class="text-2xl font-extrabold text-slate-100">${s.title}</h2>
+          <p class="text-sm text-slate-400 leading-relaxed max-w-xs mx-auto">${s.desc}</p>
+        </div>
+      `;
+      $("ob-dots").innerHTML = obSlides.map((_, idx) =>
+        `<span class="h-1.5 rounded-full transition-all duration-300 ${idx === S.obSlide ? 'w-7 bg-brand-400' : 'w-2 bg-slate-700'}"></span>`
+      ).join("");
+      $("ob-next-btn").textContent = S.obSlide === obSlides.length - 1 ? "დაწყება" : "შემდეგი";
+    }
+
+    function openOnboarding() {
+      S.obSlide = 0;
+      renderOnboarding();
+      $("onboarding-modal").classList.remove("hidden");
+    }
+
+    function closeOnboarding() {
+      $("onboarding-modal").classList.add("hidden");
+      if (!isRealUser()) {
+        openAuth("register");
+      }
+    }
+
+    // 2. Auth მოდალი
+    function openAuth(mode = "login") {
+      S.authMode = mode;
+      $("auth-err").classList.add("hidden");
+      if (mode === "register") {
+        $("tab-reg").className = "py-2 rounded-xl text-xs font-bold transition bg-brand-500 text-black";
+        $("tab-login").className = "py-2 rounded-xl text-xs font-bold transition text-slate-400";
+        $("reg-fields").classList.remove("hidden");
+        $("auth-submit").textContent = "რეგისტრაცია";
+        $("au-fn").required = true;
+        $("au-ln").required = true;
+      } else {
+        $("tab-login").className = "py-2 rounded-xl text-xs font-bold transition bg-brand-500 text-black";
+        $("tab-reg").className = "py-2 rounded-xl text-xs font-bold transition text-slate-400";
+        $("reg-fields").classList.add("hidden");
+        $("auth-submit").textContent = "შესვლა";
+        $("au-fn").required = false;
+        $("au-ln").required = false;
+      }
+      $("auth-modal").classList.remove("hidden");
+    }
+
+    function closeAuth() {
+      $("auth-modal").classList.add("hidden");
+    }
+
+    // 3. მაღაზიის ხედები
+    function media(p) {
+      const l = p.ms || [];
+      if (!l.length) return `<div class="h-44 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center text-6xl">👕</div>`;
+      const w = l.length === 1 ? "w-full " : "w-[92%] ";
+      const slides = l.map((x, idx) => {
+        const u = esc(x.url || x.data || "");
+        const type = x.t === "video" ? "video" : "image";
+        if (type === "video") {
+          return `<div class="${w}h-72 max-w-full bg-black flex-shrink-0 snap-center relative overflow-hidden">
+            <video controls playsinline preload="metadata" src="${u}" class="w-full h-full object-cover bg-black"></video>
+            <button type="button" data-a="lightbox" data-type="video" data-src="${u}" class="absolute top-2.5 right-2.5 bg-black/70 border border-brand-500/40 text-brand-300 text-[10px] font-bold px-2 py-1 rounded-lg backdrop-blur-sm">⛶ სრულად</button>
+          </div>`;
+        }
+        return `<img loading="lazy" src="${u}" alt="${esc(p.n)}" data-a="lightbox" data-type="image" data-src="${u}" onerror="this.src='https://placehold.co/600x400/1a1610/d4a437?text=BACKSTAGE'" class="${w}h-72 max-w-full object-cover bg-black flex-shrink-0 snap-center cursor-zoom-in">`;
+      }).join("");
+      const dots = l.length > 1
+        ? `<div class="flex justify-center gap-1.5 py-2 bg-slate-950/90 border-b border-slate-800/60">${l.map((_, idx) => `<span class="w-1.5 h-1.5 rounded-full ${idx === 0 ? 'bg-brand-400' : 'bg-slate-600'}"></span>`).join("")}<span class="text-[9px] text-slate-400 ml-1">${l.length} მედია • გადაფურცლეთ</span></div>`
+        : "";
+      return `<div class="flex overflow-x-auto snap-x ns bg-black gap-1">${slides}</div>${dots}`;
+    }
+
+    function card(p) {
+      const cs = S.cm[p.id] || [];
+      const lk = S.like[p.id];
+      const mine = S.user && p.u === S.user.uid;
+      return `
+        <article class="glass-card rounded-2xl overflow-hidden relative">
+          ${Date.now() - (p.t || 0) < 6048e5 ? '<span class="absolute top-3 left-3 z-10 bg-brand-500 text-black text-[10px] font-bold px-2.5 py-1 rounded-full shadow-lg">ახალი</span>' : ''}
+          ${media(p)}
+          <div class="p-4">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <h2 class="font-bold text-sm text-slate-100 break-words">${esc(p.n)}</h2>
+                <span class="text-[11px] text-brand-400 font-medium">${esc(p.c)}</span>
+              </div>
+              <span class="text-base font-extrabold gold-text flex-shrink-0">${p.p != null && p.p !== "" ? esc(p.p) + " ₾" : "შეთანხმებით"}</span>
+            </div>
+            ${sizes(p).length ? `<div class="flex flex-wrap gap-1.5 mt-3">${sizes(p).map((z) => {
+              const on = S.sel[p.id] === z;
+              return `<button data-a="sz" data-i="${esc(p.id)}" data-s="${esc(z)}" class="min-w-[2.25rem] px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${on ? 'bg-brand-500 border-brand-400 text-black' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-brand-500/40'}">${esc(z)}</button>`;
+            }).join("")}</div>` : ""}
+            ${p.d ? `<p class="text-xs text-slate-400 mt-2 leading-relaxed break-words">${esc(p.d)}</p>` : ""}
+            <div class="flex gap-2 mt-3.5">
+              <button data-a="add" data-i="${esc(p.id)}" class="flex-1 gold-btn text-xs font-bold rounded-xl py-2.5">კალათაში</button>
+              <button data-a="like" data-i="${esc(p.id)}" aria-label="მოწონება" class="px-3 rounded-xl border text-xs font-semibold transition ${lk ? 'bg-brand-500/20 border-brand-500 text-brand-300' : 'bg-slate-900 border-slate-700 text-slate-300'}">👍 ${S.lc[p.id] || 0}</button>
+              <button data-a="cm" data-i="${esc(p.id)}" aria-label="კომენტარები" class="px-3 rounded-xl border bg-slate-900 border-slate-700 text-slate-300 text-xs font-semibold">💬 ${cs.length}</button>
+              ${mine ? `<button data-a="del" data-i="${esc(p.id)}" aria-label="წაშლა" class="px-2.5 rounded-xl border bg-slate-900 border-slate-700 hover:border-rose-500/50 text-sm">🗑</button>` : ""}
+            </div>
+            ${S.open[p.id] ? `
+              <div class="mt-3 pt-3 border-t border-slate-800 space-y-2">
+                ${cs.map((c) => `<div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs"><span class="text-brand-400 font-semibold">${esc(c.author || "მომხმარებელი")}:</span> <span class="text-slate-200 break-words">${esc(c.text)}</span></div>`).join("")}
+                <form data-f="${esc(p.id)}" class="flex gap-2 mt-2">
+                  <input id="c${esc(p.id)}" placeholder="დაწერეთ კომენტარი..." class="f flex-1" style="padding:8px 12px">
+                  <button class="bg-slate-800 hover:bg-slate-700 border border-brand-500/30 text-brand-300 rounded-xl px-3 text-xs font-semibold">გაგზავნა</button>
+                </form>
+              </div>` : ""}
+          </div>
+        </article>`;
+    }
+
+    function shopView() {
+      const l = S.prods.filter((p) => (S.cat === "ყველა" || p.c === S.cat) && String(p.n).toLowerCase().includes(S.q));
+      const hero = `
+        <div class="rounded-2xl border border-brand-500/30 bg-gradient-to-br from-obsidian-700/80 via-slate-900 to-slate-950 p-4 flex items-center justify-between shadow-lg">
+          <div>
+            <div class="bt text-[11px] gold-text font-bold">ახალი კოლექცია</div>
+            <div class="text-xs text-slate-300 font-medium mt-1">ქალის, კაცის და ბავშვის ტანსაცმელი</div>
+            <button data-a="open-ob" class="text-[11px] text-brand-400 underline underline-offset-2 mt-2 inline-block">საიტის გაცნობა →</button>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center text-2xl">👗</div>
+        </div>
+        <input id="q" type="search" value="${esc(S.q)}" placeholder="მოძებნეთ ტანსაცმელი..." class="f">
+        <div class="flex gap-2 overflow-x-auto ns pb-0.5">${["ყველა"].concat(cats).map((c) => {
+          const on = c === S.cat;
+          return `<button data-a="cat" data-i="${c}" class="flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${on ? 'bg-brand-500 border-brand-400 text-black shadow' : 'bg-slate-900 border-slate-800 text-slate-300'}">${ci[c] || ""} ${c}</button>`;
+        }).join("")}</div>`;
+      if (!S.loaded) return hero + empty("იტვირთება კოლექცია...");
+      if (!S.prods.length) return hero + empty("ჯერ არაფერია დამატებული. იყავით პირველი!", `<button data-t="add" class="mt-4 gold-btn text-xs font-bold rounded-xl px-5 py-2.5">ნივთის დამატება</button>`);
+      return hero + (l.length ? l.map(card).join("") : empty("ამ ძებნით ნივთი ვერ მოიძებნა."));
+    }
+
+    function addView() {
+      const previewGrid = S.draftMedia.length
+        ? `<div class="grid grid-cols-3 gap-2 pt-1">${S.draftMedia.map((m, idx) => `
+            <div class="relative rounded-xl overflow-hidden border border-brand-500/30 bg-black aspect-square group">
+              ${m.t === "video"
+                ? `<video src="${esc(m.url)}" class="w-full h-full object-cover" muted playsinline></video>`
+                : `<img src="${esc(m.url)}" class="w-full h-full object-cover" alt="preview">`}
+              <button type="button" data-a="rm-draft-media" data-i="${idx}" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow" aria-label="წაშლა">×</button>
+            </div>`).join("")}</div>`
+        : "";
+
+      return `
+        <h2 class="font-bold text-base gold-text">ახალი ტანსაცმლის დამატება</h2>
+        <form id="nf" class="glass-card rounded-2xl p-4 space-y-3">
+          <input id="fn" class="f" placeholder="დასახელება" maxlength="80" required>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="fp" class="f" type="number" min="0" step="any" placeholder="ფასი (₾)">
+            <select id="fc" class="f">${cats.map((c) => `<option>${c}</option>`).join("")}</select>
+          </div>
+          <input id="fs" class="f" placeholder="ზომები მძიმით: S, M, L ან 38, 40" maxlength="40">
+          <textarea id="fd" class="f" rows="3" maxlength="500" placeholder="აღწერა, მასალა, ფერი..."></textarea>
+          <div class="space-y-2 pt-1">
+            <label for="ff" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-brand-500/40 bg-brand-500/10 hover:bg-brand-500/20 text-brand-300 text-xs font-bold cursor-pointer transition">
+              <span>🖼️</span><span>გალერია</span>
+              <input id="ff" type="file" multiple accept="image/*,video/*" class="hidden">
+            </label>
+            ${previewGrid}
+          </div>
+          <button id="sb" class="w-full gold-btn font-bold rounded-xl py-3 text-sm" ${S.busy ? "disabled" : ""}>${S.busy ? "იტვირთება..." : "დამატება"}</button>
+        </form>`;
+    }
+
+    function cartView() {
+      const ids = Object.keys(S.cart).filter((k) => byId(pk(k)));
+      if (!ids.length) return `<h2 class="font-bold text-base gold-text">კალათა</h2>` + empty("კალათა ცარიელია. აირჩიეთ ნივთები მაღაზიიდან.");
+      let sum = 0;
+      const rows = ids.map((i) => {
+        const p = byId(pk(i));
+        const sz = String(i).split("|")[1];
+        const q = S.cart[i];
+        sum += q * (+p.p || 0);
+        return `
+          <div class="flex items-center gap-3 glass-card rounded-2xl p-3">
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-semibold truncate">${esc(p.n)}${sz ? " · " + esc(sz) : ""}</div>
+              <div class="text-xs text-brand-400">${p.p != null && p.p !== "" ? esc(p.p) + " ₾" : "ფასი შეთანხმებით"}</div>
+            </div>
+            <div class="flex items-center gap-2 text-sm">
+              <button data-a="m" data-i="${esc(i)}" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700">−</button>
+              <span class="font-bold w-4 text-center">${q}</span>
+              <button data-a="pl" data-i="${esc(i)}" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700">+</button>
+            </div>
+          </div>`;
+      }).join("");
+      return `
+        <h2 class="font-bold text-base gold-text">კალათა</h2>
+        <div class="space-y-2.5">${rows}</div>
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex justify-between font-bold text-sm"><span>სულ ჯამი</span><span class="gold-text text-base">${sum} ₾</span></div>
+          <button data-a="order" class="w-full gold-btn font-bold rounded-xl py-3 text-sm">შეკვეთის გაგზავნა</button>
+          <p class="text-[11px] text-slate-400 text-center">შეკვეთის დასადასტურებლად მალე დაგიკავშირდებით.</p>
+        </div>`;
+    }
+
+    function peopleView() {
+      const meAvatar = S.profile?.avatar
+        ? `<img src="${esc(S.profile.avatar)}" class="w-11 h-11 rounded-full object-cover border border-brand-400 flex-shrink-0" alt="avatar">`
+        : `<div class="w-11 h-11 rounded-full bg-gradient-to-br from-brand-400 to-brand-700 text-black flex items-center justify-center font-extrabold text-sm flex-shrink-0">${esc(initials(S.profile))}</div>`;
+
+      const meCard = isRealUser() && S.profile ? `
+        <div class="glass-card border-brand-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <label for="avatar-input" class="relative cursor-pointer flex-shrink-0" title="ავატარის შეცვლა გალერიიდან">
+              ${meAvatar}
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-500 text-black text-[9px] font-bold flex items-center justify-center border border-slate-900">📷</span>
+              <input id="avatar-input" type="file" accept="image/*" class="hidden">
+            </label>
+            <div class="truncate">
+              <div class="text-sm font-bold truncate">${esc(displayName(S.profile))}</div>
+              <div class="text-[11px] text-slate-400 truncate">${esc(S.profile.email || "")}</div>
+            </div>
+          </div>
+          <button data-a="logout" class="bg-slate-800 hover:bg-rose-900/50 border border-slate-700 text-[11px] font-semibold px-3 py-1.5 rounded-xl flex-shrink-0">გასვლა</button>
+        </div>
+      ` : `
+        <div class="glass-card border-brand-500/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-brand-400">დარეგისტრირდით საუბრისთვის</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">მიწერა და დარეკვა რეგისტრირებული მომხმარებლებისთვის</div>
+          </div>
+          <button data-a="open-auth" class="gold-btn text-[11px] font-bold px-3.5 py-2 rounded-xl flex-shrink-0">შესვლა</button>
+        </div>
+      `;
+
+      const filtered = S.users.filter((u) => {
+        if (S.user && u.uid === S.user.uid) return false;
+        return displayName(u).toLowerCase().includes(S.pq) || (u.email || "").toLowerCase().includes(S.pq);
+      });
+
+      return `
+        <h2 class="font-bold text-base gold-text">ხალხი და კომუნიკაცია</h2>
+        ${meCard}
+        <input id="pq" type="search" value="${esc(S.pq)}" placeholder="მოძებნეთ მომხმარებელი..." class="f">
+        ${!S.uloaded ? empty("იტვირთება მომხმარებლები...") :
+          filtered.length ? `<div class="space-y-2.5">${filtered.map((u) => `
+            <div class="glass-card rounded-2xl p-3 flex items-center gap-3">
+              <div class="relative flex-shrink-0">
+                ${u.avatar
+                  ? `<img src="${esc(u.avatar)}" class="w-11 h-11 rounded-full object-cover border border-brand-500/50" alt="${esc(displayName(u))}">`
+                  : `<div class="w-11 h-11 rounded-full bg-slate-800 border border-brand-500/50 flex items-center justify-center font-bold text-brand-300 text-sm">${esc(initials(u))}</div>`}
+                <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-bold truncate">${esc(displayName(u))}</div>
+                <div class="text-[11px] text-slate-400 truncate">${esc(u.email || "BACKSTAGE წევრი")}</div>
+              </div>
+              <div class="flex gap-1.5 flex-shrink-0">
+                <button data-a="msg" data-i="${esc(u.uid)}" class="bg-slate-800 hover:bg-slate-700 border border-brand-500/30 text-brand-300 px-2.5 py-2 rounded-xl text-[11px] font-bold" title="მიწერა">💬 მიწერა</button>
+                <button data-a="call" data-i="${esc(u.uid)}" class="gold-btn px-2.5 py-2 rounded-xl text-[11px] font-bold" title="დარეკვა">📞</button>
+              </div>
+            </div>
+          `).join("")}</div>` : empty("სხვა რეგისტრირებული მომხმარებელი ჯერ არ არის.")}
+      `;
+    }
+
+    function infoView() {
+      return `
+        <h2 class="font-bold text-base gold-text">კონტაქტი</h2>
+        <div class="glass-card rounded-2xl p-5 space-y-4 text-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-lg">📞</div>
+            <div>
+              <div class="text-[11px] text-slate-400">ტელეფონი</div>
+              <div class="font-semibold text-slate-100">514 37 99 44</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-lg">📍</div>
+            <div>
+              <div class="text-[11px] text-slate-400">მისამართი</div>
+              <div class="font-semibold text-slate-100">თბილისი, პეკინის 13</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-lg">💬</div>
+            <div>
+              <div class="text-[11px] text-slate-400">Messenger</div>
+              <div class="font-semibold text-slate-100">ელენე მამალაძე</div>
+            </div>
+          </div>
+        </div>
+        <button data-a="open-ob" class="w-full bg-slate-900 hover:bg-slate-800 border border-brand-500/25 text-brand-300 text-xs font-semibold rounded-2xl py-3 transition">
+          საიტის გაცნობის ნახვა
+        </button>`;
+    }
+
+    function render() {
+      const f =
+        S.tab === "shop" ? shopView() :
+        S.tab === "add" ? addView() :
+        S.tab === "cart" ? cartView() :
+        S.tab === "people" ? peopleView() :
+        infoView();
+      $("mv").innerHTML = `<div class="view space-y-4">${f}</div>`;
+      ["shop", "add", "cart", "people", "info"].forEach((t) => {
+        const el = $("n-" + t);
+        if (el) el.className = `flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition ${t === S.tab ? "text-brand-400" : "text-slate-400"}`;
+      });
+      $("cnt").textContent = cartN();
+      updateHeaderAuth();
+    }
+
+    function refresh() {
+      const a = document.activeElement;
+      if (S.tab === "add" || (a && /INPUT|TEXTAREA/.test(a.tagName) && a.value && $("mv").contains(a))) {
+        $("cnt").textContent = cartN();
+        return;
+      }
+      render();
+    }
+
+    // სურათის შეკუმშვა Firestore-ისთვის (მაქს 800px, JPEG 0.72)
+    function shrinkToDataUrl(file, maxSize = 800, quality = 0.72) {
+      return new Promise((resolve) => {
+        if (!file.type.startsWith("image/")) return resolve(null);
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const k = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = img.width * k;
+          c.height = img.height * k;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+      });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openLightbox(src, type = "image") {
+      if (!src) return;
+      $("lightbox-content").innerHTML = type === "video"
+        ? `<video controls autoplay playsinline src="${esc(src)}" class="max-w-full max-h-[82vh] rounded-2xl border border-brand-500/30 bg-black"></video>`
+        : `<img src="${esc(src)}" alt="Preview" class="max-w-full max-h-[82vh] object-contain rounded-2xl border border-brand-500/30">`;
+      $("lightbox-modal").classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      $("lightbox-modal").classList.add("hidden");
+      $("lightbox-content").innerHTML = "";
+    }
+
+    function renderChatMediaPreview() {
+      const box = $("chat-media-preview");
+      if (!S.chatPendingMedia) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const m = S.chatPendingMedia;
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="inline-flex items-center gap-2 bg-slate-800 border border-brand-500/30 rounded-xl p-1.5 pr-2.5">
+          ${m.t === "video"
+            ? `<div class="w-10 h-10 rounded-lg bg-black flex items-center justify-center text-brand-300 text-xs">▶</div>`
+            : `<img src="${esc(m.url)}" class="w-10 h-10 rounded-lg object-cover" alt="preview">`}
+          <span class="text-[11px] text-slate-300 font-medium">${m.t === "video" ? "ვიდეო მზადაა" : "ფოტო მზადაა"}</span>
+          <button type="button" data-a="clear-chat-media" class="text-rose-400 hover:text-rose-300 text-sm font-bold ml-1">×</button>
+        </div>`;
+    }
+
+    // 4. ჩატის ლოგიკა
+    function openChat(peer) {
+      if (!isRealUser()) {
+        toast("მიწერისთვის გთხოვთ გაიაროთ ავტორიზაცია", "ℹ");
+        openAuth("login");
+        return;
+      }
+      S.chatPeer = peer;
+      $("chat-peer-name").textContent = displayName(peer);
+      $("chat-peer-avatar").textContent = initials(peer);
+      $("chat-modal").classList.remove("hidden");
+      $("chat-messages").innerHTML = `<div class="text-center text-xs text-slate-500 py-8">იტვირთება შეტყობინებები...</div>`;
+
+      if (S.chatUnsub) S.chatUnsub();
+      const cid = chatRoomId(S.user.uid, peer.uid);
+      const msgsRef = collection(db, 'artifacts', appId, 'public', 'data', `chats_${cid}`);
+      S.chatUnsub = onSnapshot(msgsRef, (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.t || 0) - (b.t || 0));
+        if (!list.length) {
+          $("chat-messages").innerHTML = `<div class="text-center text-xs text-slate-500 py-10">დაიწყეთ საუბარი 👋</div>`;
+          return;
+        }
+        $("chat-messages").innerHTML = list.map((m) => {
+          const mine = m.from === S.user.uid;
+          const time = m.t ? new Date(m.t).toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit' }) : "";
+          const mediaHtml = m.mediaUrl
+            ? (m.mediaType === "video"
+              ? `<video controls playsinline preload="metadata" src="${esc(m.mediaUrl)}" class="rounded-xl max-w-full max-h-52 mb-1.5 bg-black"></video>`
+              : `<img src="${esc(m.mediaUrl)}" data-a="lightbox" data-type="image" data-src="${esc(m.mediaUrl)}" class="rounded-xl max-w-full max-h-52 object-cover mb-1.5 cursor-zoom-in" alt="chat media">`)
+            : "";
+          return `
+            <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[78%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${mine ? 'bg-brand-500 text-black font-medium rounded-br-sm' : 'bg-slate-800 border border-slate-700 text-slate-100 rounded-bl-sm'}">
+                ${mediaHtml}
+                ${m.text ? `<div class="break-words">${esc(m.text)}</div>` : ""}
+                <div class="text-[9px] mt-1 text-right ${mine ? 'text-black/60' : 'text-slate-400'}">${time}</div>
+              </div>
+            </div>`;
+        }).join("");
+        $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
+      }, (err) => console.error("Chat error:", err));
+    }
+
+    function closeChat() {
+      $("chat-modal").classList.add("hidden");
+      if (S.chatUnsub) { S.chatUnsub(); S.chatUnsub = null; }
+      S.chatPeer = null;
+      S.chatPendingMedia = null;
+      renderChatMediaPreview();
+    }
+
+    // 5. აუდიო ზარების (WebRTC + Firestore Signaling) ლოგიკა
+    const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+
+    function startCallTimer() {
+      S.callSec = 0;
+      $("call-timer").textContent = "00:00";
+      clearInterval(S.callTimerInt);
+      S.callTimerInt = setInterval(() => {
+        S.callSec++;
+        const m = String(Math.floor(S.callSec / 60)).padStart(2, "0");
+        const s = String(S.callSec % 60).padStart(2, "0");
+        $("call-timer").textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function openCallUI(peer, status = "ირეკება...") {
+      S.callPeer = peer;
+      $("call-peer-name").textContent = displayName(peer);
+      $("call-avatar").textContent = initials(peer);
+      $("call-status").textContent = status;
+      $("call-timer").textContent = "00:00";
+      $("call-modal").classList.remove("hidden");
+    }
+
+    async function startCall(peer) {
+      if (!isRealUser()) {
+        toast("დასარეკად გთხოვთ გაიაროთ ავტორიზაცია", "ℹ");
+        openAuth("login");
+        return;
+      }
+      openCallUI(peer, "მიმდინარეობს დაკავშირება...");
+      const cid = rid("call_");
+      S.callId = cid;
+
+      try {
+        S.localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        S.pc = new RTCPeerConnection(rtcConfig);
+        S.localStream.getTracks().forEach((tr) => S.pc.addTrack(tr, S.localStream));
+
+        S.pc.ontrack = (ev) => {
+          $("remote-audio").srcObject = ev.streams[0];
+        };
+
+        const offer = await S.pc.createOffer();
+        await S.pc.setLocalDescription(offer);
+
+        await setDoc(pubDoc("calls", cid), {
+          id: cid,
+          from: S.user.uid,
+          fromName: displayName(S.profile),
+          to: peer.uid,
+          toName: displayName(peer),
+          status: "ringing",
+          offer: { type: offer.type, sdp: offer.sdp },
+          t: Date.now()
+        });
+
+        $("call-status").textContent = "ირეკება...";
+        startCallTimer();
+      } catch (err) {
+        console.warn("Audio permission or call fallback:", err);
+        $("call-status").textContent = "მიკროფონი მიუწვდომელია (დემო ზარი)";
+        startCallTimer();
+      }
+    }
+
+    async function acceptIncomingCall() {
+      const c = S.incomingCall;
+      if (!c) return;
+      $("incoming-call-banner").classList.add("hidden");
+      S.callId = c.id;
+      openCallUI({ firstName: c.fromName }, "დაკავშირებულია");
+      startCallTimer();
+      try {
+        await updateDoc(pubDoc("calls", c.id), { status: "active" });
+      } catch (e) { console.error(e); }
+    }
+
+    async function declineIncomingCall() {
+      const c = S.incomingCall;
+      $("incoming-call-banner").classList.add("hidden");
+      S.incomingCall = null;
+      if (c) {
+        try { await updateDoc(pubDoc("calls", c.id), { status: "ended" }); } catch (e) {}
+      }
+    }
+
+    async function endCall() {
+      clearInterval(S.callTimerInt);
+      if (S.localStream) {
+        S.localStream.getTracks().forEach((t) => t.stop());
+        S.localStream = null;
+      }
+      if (S.pc) {
+        S.pc.close();
+        S.pc = null;
+      }
+      if (S.callId) {
+        try { await updateDoc(pubDoc("calls", S.callId), { status: "ended" }); } catch (e) {}
+        S.callId = null;
+      }
+      $("call-modal").classList.add("hidden");
+      toast("ზარი დასრულდა");
+    }
+
+    // 6. ივენთების მართვა (Clicks)
+    const armed = {};
+    function confirmDel(i) {
+      if (armed[i]) { delete armed[i]; return true; }
+      armed[i] = 1;
+      toast("დააჭირეთ 🗑 კიდევ ერთხელ წასაშლელად", "⚠");
+      setTimeout(() => delete armed[i], 3000);
+      return false;
+    }
+
+    document.addEventListener("click", async (e) => {
+      const t = e.target.closest("[data-t],[data-a]");
+      if (!t) return;
+      const { t: tab, a: act, i, s } = t.dataset;
+
+      if (tab) {
+        S.tab = tab;
+        if (tab === "people") $("unread-dot").classList.add("hidden");
+        render();
+        return;
+      }
+
+      if (act === "open-ob") openOnboarding();
+      else if (act === "ob-skip") closeOnboarding();
+      else if (act === "ob-next") {
+        if (S.obSlide < obSlides.length - 1) { S.obSlide++; renderOnboarding(); }
+        else closeOnboarding();
+      }
+      else if (act === "open-auth") {
+        if (isRealUser()) { S.tab = "people"; render(); }
+        else openAuth("login");
+      }
+      else if (act === "close-auth") closeAuth();
+      else if (act === "auth-mode") openAuth(i);
+      else if (act === "logout") {
+        await signOut(auth);
+        S.profile = null;
+        toast("გახვედით ანგარიშიდან");
+        render();
+      }
+      else if (act === "cat") { S.cat = i; render(); }
+      else if (act === "sz") {
+        const y = $("mv").scrollTop;
+        S.sel[i] = S.sel[i] === s ? "" : s;
+        render();
+        $("mv").scrollTop = y;
+      }
+      else if (act === "add") {
+        const pr = byId(i), sz = S.sel[i] || "";
+        if (pr && sizes(pr).length && !sz) { toast("ჯერ აირჩიეთ ზომა", "⚠"); return; }
+        const k = sz ? `${i}|${sz}` : i;
+        S.cart[k] = (S.cart[k] || 0) + 1;
+        $("cnt").textContent = cartN();
+        toast("დაემატა კალათაში");
+      }
+      else if (act === "m") { if (--S.cart[i] < 1) delete S.cart[i]; render(); }
+      else if (act === "pl") { S.cart[i]++; render(); }
+      else if (act === "cm") { S.open[i] = !S.open[i]; render(); }
+      else if (act === "like") {
+        if (!S.user) return;
+        const r = pubDoc("likes", `${i}_${S.user.uid}`);
+        try {
+          if (S.like[i]) await deleteDoc(r);
+          else await setDoc(r, { pid: i, u: S.user.uid, t: Date.now() });
+        } catch (err) { toast("ვერ შეინახა მოწონება", "⚠"); }
+      }
+      else if (act === "del") {
+        if (!S.user || !confirmDel(i)) return;
+        try { await deleteDoc(pubDoc("products", i)); toast("წაიშალა"); } catch (err) { toast("ვერ წაიშალა", "⚠"); }
+      }
+      else if (act === "order") {
+        if (!S.user) return;
+        const items = {};
+        Object.keys(S.cart).forEach((k) => { if (byId(pk(k))) items[k] = S.cart[k]; });
+        try {
+          await setDoc(usrDoc(S.user.uid, "orders", rid("o_")), {
+            items,
+            userName: displayName(S.profile),
+            email: S.profile?.email || "",
+            t: Date.now(),
+            u: S.user.uid
+          });
+          S.cart = {};
+          S.tab = "shop";
+          render();
+          toast("შეკვეთა გაიგზავნა! მალე დაგიკავშირდებით");
+        } catch (err) { toast("შეკვეთა ვერ გაიგზავნა", "⚠"); }
+      }
+      else if (act === "msg") {
+        const peer = S.users.find((u) => u.uid === i);
+        if (peer) openChat(peer);
+      }
+      else if (act === "close-chat") closeChat();
+      else if (act === "call") {
+        const peer = S.users.find((u) => u.uid === i);
+        if (peer) startCall(peer);
+      }
+      else if (act === "call-from-chat") {
+        if (S.chatPeer) startCall(S.chatPeer);
+      }
+      else if (act === "accept-call") acceptIncomingCall();
+      else if (act === "decline-call") declineIncomingCall();
+      else if (act === "end-call") endCall();
+      else if (act === "toggle-mute") {
+        S.muted = !S.muted;
+        if (S.localStream) S.localStream.getAudioTracks().forEach((tr) => tr.enabled = !S.muted);
+        $("mute-icon").textContent = S.muted ? "🔇" : "🎙";
+        $("mute-btn").className = `w-14 h-14 rounded-full border flex flex-col items-center justify-center text-lg transition ${S.muted ? 'bg-rose-600/30 border-rose-500' : 'bg-slate-800/90 border-slate-700'}`;
+      }
+      else if (act === "toggle-spk") {
+        S.speaker = !S.speaker;
+        $("remote-audio").muted = !S.speaker;
+        $("spk-icon").textContent = S.speaker ? "🔊" : "🔈";
+      }
+      else if (act === "lightbox") {
+        openLightbox(t.dataset.src, t.dataset.type || "image");
+      }
+      else if (act === "close-lightbox") {
+        closeLightbox();
+      }
+      else if (act === "rm-draft-media") {
+        const idx = parseInt(i, 10);
+        if (!isNaN(idx)) {
+          S.draftMedia.splice(idx, 1);
+          render();
+        }
+      }
+      else if (act === "clear-chat-media") {
+        S.chatPendingMedia = null;
+        renderChatMediaPreview();
+      }
+    });
+
+    // ფაილების არჩევა გალერიიდან (პროდუქტი, ჩატი, ავატარი)
+    document.addEventListener("change", async (e) => {
+      if (e.target.id === "ff") {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        for (const f of files) {
+          if (f.type.startsWith("video/")) {
+            if (f.size > 4 * 1024 * 1024) {
+              toast("ვიდეო დიდია (მაქს. 4MB ბაზისთვის) — ნაჩვენებია ლოკალური preview", "⚠");
+              S.draftMedia.push({ t: "video", url: URL.createObjectURL(f), data: null, file: f });
+            } else {
+              const dataUrl = await fileToDataUrl(f);
+              if (dataUrl) S.draftMedia.push({ t: "video", url: dataUrl, data: dataUrl });
+            }
+          } else if (f.type.startsWith("image/")) {
+            const dataUrl = await shrinkToDataUrl(f, 800, 0.72);
+            if (dataUrl) S.draftMedia.push({ t: "image", url: dataUrl, data: dataUrl });
+          }
+        }
+        e.target.value = "";
+        render();
+      }
+      else if (e.target.id === "chat-media-input") {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        if (f.type.startsWith("video/")) {
+          if (f.size > 3 * 1024 * 1024) {
+            toast("ვიდეო დიდია (მაქს. 3MB ჩატისთვის)", "⚠");
+            e.target.value = "";
+            return;
+          }
+          const dataUrl = await fileToDataUrl(f);
+          if (dataUrl) S.chatPendingMedia = { t: "video", url: dataUrl };
+        } else if (f.type.startsWith("image/")) {
+          const dataUrl = await shrinkToDataUrl(f, 800, 0.72);
+          if (dataUrl) S.chatPendingMedia = { t: "image", url: dataUrl };
+        }
+        e.target.value = "";
+        renderChatMediaPreview();
+      }
+      else if (e.target.id === "avatar-input") {
+        const f = e.target.files?.[0];
+        if (!f || !isRealUser()) return;
+        const dataUrl = await shrinkToDataUrl(f, 320, 0.75);
+        if (!dataUrl) return;
+        try {
+          await updateDoc(pubDoc("users", S.user.uid), { avatar: dataUrl });
+          S.profile = { ...S.profile, avatar: dataUrl };
+          toast("ავატარი განახლდა!");
+          render();
+        } catch (err) {
+          toast("ავატარის შენახვა ვერ მოხერხდა", "⚠");
+        }
+        e.target.value = "";
+      }
+    });
+
+    // ძებნის ველები
+    document.addEventListener("input", (e) => {
+      if (e.target.id === "q") {
+        S.q = e.target.value.toLowerCase();
+        const p = e.target.selectionStart;
+        render();
+        const q = $("q"); if (q) { q.focus(); q.setSelectionRange(p, p); }
+      } else if (e.target.id === "pq") {
+        S.pq = e.target.value.toLowerCase();
+        const p = e.target.selectionStart;
+        render();
+        const pq = $("pq"); if (pq) { pq.focus(); pq.setSelectionRange(p, p); }
+      }
+    });
+
+    // ფორმების გაგზავნა
+    document.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+
+      // 1. Auth ფორმა
+      if (f.id === "auth-form") {
+        const em = $("au-em").value.trim();
+        const pw = $("au-pw").value;
+        const btn = $("auth-submit");
+        const errBox = $("auth-err");
+        errBox.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "გთხოვთ დაიცადოთ...";
+
+        try {
+          if (S.authMode === "register") {
+            const fn = $("au-fn").value.trim();
+            const ln = $("au-ln").value.trim();
+            if (!fn || !ln) throw new Error("შეიყვანეთ სახელი და გვარი");
+            const cred = await createUserWithEmailAndPassword(auth, em, pw);
+            await updateProfile(cred.user, { displayName: `${fn} ${ln}` });
+            const prof = {
+              uid: cred.user.uid,
+              firstName: fn,
+              lastName: ln,
+              email: em,
+              role: "user",
+              onlineStatus: true,
+              createdAt: Date.now()
+            };
+            await setDoc(pubDoc("users", cred.user.uid), prof);
+            S.profile = prof;
+            toast(`კეთილი იყოს მობრძანება, ${fn}!`);
+            closeAuth();
+          } else {
+            await signInWithEmailAndPassword(auth, em, pw);
+            toast("წარმატებით შეხვედით!");
+            closeAuth();
+          }
+          render();
+        } catch (err) {
+          let msg = "შეცდომა ავტორიზაციისას. შეამოწმეთ მონაცემები.";
+          if (err.code === "auth/email-already-in-use") msg = "ეს მეილი უკვე რეგისტრირებულია.";
+          else if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") msg = "არასწორი მეილი ან პაროლი.";
+          else if (err.code === "auth/weak-password") msg = "პაროლი უნდა იყოს მინიმუმ 6 სიმბოლო.";
+          else if (err.message) msg = err.message;
+          errBox.textContent = msg;
+          errBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = S.authMode === "register" ? "რეგისტრაცია" : "შესვლა";
+        }
+        return;
+      }
+
+      // 2. ჩატის შეტყობინება
+      if (f.id === "chat-form") {
+        const input = $("chat-input");
+        const text = input.value.trim();
+        const media = S.chatPendingMedia;
+        if ((!text && !media) || !S.chatPeer || !S.user) return;
+        input.value = "";
+        S.chatPendingMedia = null;
+        renderChatMediaPreview();
+        const cid = chatRoomId(S.user.uid, S.chatPeer.uid);
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', `chats_${cid}`), {
+            from: S.user.uid,
+            to: S.chatPeer.uid,
+            text,
+            mediaUrl: media?.url || "",
+            mediaType: media?.t || "",
+            t: Date.now()
+          });
+        } catch (err) { toast("შეტყობინება ვერ გაიგზავნა", "⚠"); }
+        return;
+      }
+
+      // 3. კომენტარი ნივთზე
+      if (f.dataset.f) {
+        const pid = f.dataset.f;
+        const v = $("c" + pid).value.trim();
+        if (!v || !S.user) return;
+        try {
+          await setDoc(pubDoc("comments", rid("c_")), {
+            pid,
+            text: v.slice(0, 300),
+            author: S.profile ? displayName(S.profile) : "სტუმარი",
+            t: Date.now(),
+            u: S.user.uid
+          });
+          $("c" + pid).value = "";
+        } catch (err) { toast("კომენტარი ვერ შეინახა", "⚠"); }
+        return;
+      }
+
+      // 4. ახალი ნივთის დამატება
+      if (f.id === "nf") {
+        if (S.busy || !S.user) return;
+        const n = $("fn").value.trim();
+        if (!n) return;
+        const item = {
+          id: rid("p_"),
+          n,
+          p: $("fp").value,
+          c: $("fc").value,
+          s: $("fs").value.trim(),
+          d: $("fd").value.trim(),
+          u: S.user.uid,
+          t: Date.now(),
+          ms: S.draftMedia.filter((m) => m.data).map((m) => ({ data: m.data, t: m.t }))
+        };
+        S.busy = true;
+        $("sb").disabled = true;
+        $("sb").textContent = "იტვირთება...";
+
+        try {
+          await setDoc(pubDoc("products", item.id), item);
+          S.draftMedia = [];
+          S.tab = "shop";
+          toast("ნივთი წარმატებით დაემატა!");
+        } catch (err) {
+          toast("ნივთი ვერ დაემატა. სცადეთ მცირე ფოტოთი/ვიდეოთი.", "⚠");
+        } finally {
+          S.busy = false;
+          render();
+        }
+      }
+    });
+
+    // Firebase ინიციალიზაცია და რეალურ დროში სინქრონიზაცია (Rule 3)
+    function attachListeners(user) {
+      if (!user) return;
+
+      onSnapshot(pubCol("products"), (snap) => {
+        S.prods = snap.docs.map((d) => d.data()).filter((x) => x.id).sort((a, b) => (b.t || 0) - (a.t || 0));
+        S.loaded = true;
+        refresh();
+      }, (err) => { S.loaded = true; console.error("Products error:", err); refresh(); });
+
+      onSnapshot(pubCol("comments"), (snap) => {
+        S.cm = {};
+        snap.docs.map((d) => d.data()).sort((a, b) => (a.t || 0) - (b.t || 0)).forEach((x) => {
+          (S.cm[x.pid] = S.cm[x.pid] || []).push(x);
+        });
+        refresh();
+      }, (err) => console.error("Comments error:", err));
+
+      onSnapshot(pubCol("likes"), (snap) => {
+        S.lc = {};
+        S.like = {};
+        snap.docs.forEach((d) => {
+          const x = d.data();
+          S.lc[x.pid] = (S.lc[x.pid] || 0) + 1;
+          if (x.u === user.uid) S.like[x.pid] = true;
+        });
+        refresh();
+      }, (err) => console.error("Likes error:", err));
+
+      onSnapshot(pubCol("users"), (snap) => {
+        S.users = snap.docs.map((d) => d.data()).filter((u) => u.uid);
+        S.uloaded = true;
+        const me = S.users.find((u) => u.uid === user.uid);
+        if (me) { S.profile = me; updateHeaderAuth(); }
+        refresh();
+      }, (err) => { S.uloaded = true; console.error("Users error:", err); refresh(); });
+
+      onSnapshot(pubCol("calls"), (snap) => {
+        snap.docs.forEach((d) => {
+          const c = d.data();
+          if (c.to === user.uid && c.status === "ringing" && !S.callId) {
+            S.incomingCall = c;
+            $("incoming-caller-name").textContent = c.fromName || "მომხმარებელი";
+            $("incoming-call-banner").classList.remove("hidden");
+          }
+          if (c.id === S.callId && c.status === "ended") {
+            endCall();
+          }
+        });
+      }, (err) => console.error("Calls error:", err));
+    }
+
+    (async () => {
+      render();
+      openOnboarding(); // შესავალი გაცნობა პირველ ჩატვირთვაზე
+
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (e) {
+        console.warn("Initial auth fallback:", e);
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        S.user = user;
+        if (user) {
+          try {
+            const snap = await getDoc(pubDoc("users", user.uid));
+            if (snap.exists()) S.profile = snap.data();
+          } catch (e) {}
+          updateHeaderAuth();
+          attachListeners(user);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
